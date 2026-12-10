@@ -89,7 +89,7 @@ The following repositories are directly relevant to the Rdux work:
 - [danimesq/bootloader](https://github.com/danimesq/bootloader): the bootloader fork.
 - [danimesq/redox](https://github.com/danimesq/redox): another Redox fork in the same GitHub profile, representing the wider project tree that should also be reviewed.
 
-The review should look for potentially problematic or needlessly hierarchical language beyond `master` and `slave`. Those two terms are an explicit target, not an exhaustive list. Other terminology may be outdated, harmful, ambiguous, or simply technically inaccurate. Findings should be evaluated in context rather than treated as an automatic blacklist.
+The review must search for potentially problematic, outdated, harmful, ambiguous, or technically inaccurate language beyond `master` and `slave`. Those two terms are explicit targets, not an exhaustive list. Search for `blacklist`/`whitelist` and related variants or compound identifiers, preferring `denylist`/`allowlist` where those terms accurately express the intended behavior. Also inspect context-sensitive terms such as `grandfathered` and `sanity check`. Do not turn this into a blind replacement list: evaluate each occurrence, preserve established technical meanings, and record the rationale for every change.
 
 The audit should include, where applicable:
 
