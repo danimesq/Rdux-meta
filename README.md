@@ -1,5 +1,7 @@
 # Rdux-meta
 
+> **Repository instructions:** Read [AGENTS.md](AGENTS.md) before making changes. Every Rdux fork must carry its own root `AGENTS.md`, linked near the top of that repository's `README.md`.
+
 The meta repo of Rdux, the ethical and accelerated fork of RedoxOS. For planning docs.
 
 ## Planning documents
