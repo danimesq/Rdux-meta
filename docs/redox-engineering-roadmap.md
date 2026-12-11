@@ -67,22 +67,31 @@ Publish machine-readable manifests and cryptographic hashes for inputs and outpu
 
 Reproducible builds establish that a result can be independently recreated from declared inputs. They do not, by themselves, prove that the source is benign, that the declared source was the source actually used for a particular installation, or that a running machine booted the verified artifact. Those require additional provenance, signing, and, where relevant, measured-boot mechanisms.
 
-### 4. Full self-hosting of compilation
+### 4. Full native system self-hosting
 
-The long-term goal is for Redox to build Redox from within the operating system itself, including the components needed to produce complete system images.
+The long-term goal is for a Redox machine to rebuild the complete declared Rdux system from within the operating system itself: native toolchain, kernel, bootloader, drivers, libraries, userspace, mandatory packages, filesystem, and bootable release images.
 
-The work should be staged:
+This is deliberately broader than compiling applications on Redox, cross-compiling Redox on Linux, or using a Redox guest only to test binaries produced elsewhere. The build orchestrator, compiler toolchain, package recipes, filesystem/image tools, and release packaging must execute on Redox. The final image must be generated and validated without delegating build or image-assembly work to Linux, containers, WSL, or host-side helper processes.
 
-1. **External bootstrap:** build Redox with a documented, pinned, and verifiable external toolchain.
-2. **Native build environment:** make the required compiler, linker, libraries, package/build tools, and supporting utilities available and functional on Redox.
-3. **Self-hosted system build:** build the kernel, bootloader, drivers, userspace, packages, and system images from a running Redox environment.
-4. **Toolchain bootstrap:** document and progressively minimize the trusted external binaries needed to reconstruct the compiler toolchain.
-5. **Rebuild verification:** compare outputs from the self-hosted build with independently produced reference artifacts.
+The detailed workstreams, phased execution plan, architecture strategy, acceptance gates, and upstream references are maintained in [full-self-hosting-roadmap.md](full-self-hosting-roadmap.md). That document is the authoritative planning reference for this workstream.
 
-Rust's compiler bootstrap chain must be treated explicitly. A compiler building a later compiler stage does not automatically mean the entire toolchain is independently bootstrappable: the initial stage and its provenance remain part of the trust chain.
+The roadmap separates several guarantees that must never be conflated:
 
-The goal is a documented, testable bootstrap path with as few opaque external dependencies as practical, not an unsupported claim of absolute independence.
+1. Native application compilation and self-hosted development.
+2. Native package and complete system compilation.
+3. Native filesystem, installer, and bootable-image generation.
+4. Compiler/toolchain bootstrap through documented stages.
+5. Independent reproducibility, provenance, and release verification.
 
+A compiler bootstrap necessarily begins from a declared seed toolchain (Stage 0). The goal is to minimize, verify, and document that seed and rebuild successive stages, not to pretend a compiler can bootstrap from literally no executable seed. Host independence and bootstrap independence must be reported separately.
+
+The work includes native build orchestration and Cookbook dependency closure; Rust, LLVM/Clang, GCC, binutils, assemblers, linkers, and associated runtimes; relibc/POSIX behavior and ELF loading; kernel memory management, controlled OOM behavior, scheduling, IPC, storage, and filesystem stability under compiler workloads; RedoxFS and native image-generation tools; and safe recovery from failed builds or installations.
+
+The upstream self-hosted development documentation currently describes an incomplete workflow and records limitations that Rdux must measure and address. The upstream native-build matrix also lists Redox as experimental. The documented `FSTOOLS_NO_MOUNT=1` option means FUSE must not be treated as an unavoidable blocker without first testing the existing no-mount path and identifying which image-generation steps still depend on foreign-host execution.
+
+**Acceptance goal:** from a clean, documented Redox installation and a disclosed Stage 0 seed, build the complete mandatory release profile inside Redox, create a bootable image natively, validate and boot that image, and publish logs, input manifests, toolchain-stage records, hashes, known exceptions, and recovery instructions. A separate Redox environment must be able to repeat the procedure.
+
+Do not claim full self-hosting based only on a successful application compile, cross-build, CI run, or a green test suite. State the architecture, release profile, build revision, bootstrap seed, and evidence for every self-hosting claim.
 ## The pre-Dux branch
 
 After ARMv7 support is ready and ARM64/AArch64 support is complete, create the **pre-Dux** branch for the terminology-removal work.
