@@ -114,4 +114,4 @@ A green compile is not a boot. A boot to `kmain` is not a complete OS. A core li
 - [Redox engineering roadmap](redox-engineering-roadmap.md)
 - [Bootloader RedoxFS 0.9+ migration plan](https://github.com/danimesq/bootloader/blob/main/docs/REDOXFS-0.9-MIGRATION-PLAN.md)
 - [Kernel RedoxFS 0.9+ integration plan](https://github.com/danimesq/kernel/blob/main/docs/REDOXFS-0.9-KERNEL-INTEGRATION-PLAN.md)
-- [RedoxFS ARMv7 port plan](https://github.com/danimesq/RedoxFS/blob/main/docs/armv7-port-plan.md)
+- [RedoxFS ARMv7 integration plan](https://github.com/danimesq/RedoxFS/blob/main/docs/armv7-port-plan.md)
