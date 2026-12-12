@@ -24,21 +24,20 @@ Reach the real ARMv7 kernel entry (`startup::kmain`) using the current bootloade
 
 This is a kernel-entry milestone, not a claim that the ARMv7 operating system is complete.
 
-### Gate 2: complete ARMv7 as an operating system
+### Gate 2: complete the ARMv7 kernel, userspace ABI, and storage foundation
 
-After kernel entry, complete the remaining ARMv7 layers needed for a persistent, usable Redox system:
+After kernel entry, complete the ARMv7 foundations required by a full operating system:
 
 1. Kernel runtime: memory management, exceptions, interrupt/timer handling, context switching, syscall entry, and stable single-core operation.
 2. Userspace ABI: ELF32 loading, compiler/runtime support, Relibc, and the required syscall/scheme interfaces.
 3. Storage: platform transport, block-device exposure, and a usable storage scheme. QEMU VirtIO-MMIO and physical Allwinner H3 storage are separate integrations.
-4. Root filesystem: create/open/read/write/unmount tests, followed by boot from a persistent ARMv7 root filesystem.
-5. Build/release: build the required kernel, bootloader, userspace, RedoxFS tools, and bootable image for the ARMv7 Redox target.
+4. Build foundation: make the kernel, bootloader, Relibc and the initial userspace components build reproducibly for the ARMv7 Redox target.
 
-A kernel reaching `kmain` is necessary but does not satisfy this gate. Use the ARMv7 kernel and full-OS roadmaps as the detailed implementation plans.
+This gate deliberately stops before declaring the ARMv7 system fully complete. The persistent root-filesystem acceptance test depends on the maintained RedoxFS 0.9+ ARMv7 port and belongs after that port and its bootloader integration. A kernel reaching `kmain` is only the first gate, not completion of the kernel runtime or the OS.
 
-### Gate 3: advance our RedoxFS for ARMv7
+### Gate 3: advance our RedoxFS line to support ARMv7
 
-Once the ARMv7 OS path is sufficiently established to validate its userspace ABI and storage interface, make the required ARMv7-enabling changes in our maintained RedoxFS repository.
+Once the ARMv7 kernel/userspace ABI and storage interface are sufficiently established, make the required ARMv7-enabling changes in our maintained RedoxFS repository.
 
 The reviewed RedoxFS line is crate version 0.9.1 and exposes an asynchronous `Disk` abstraction. Its core is conditionally `no_std`, but that does not prove the full dependency graph, bootloader adapter, mount process, or tooling works on ARMv7.
 
@@ -52,17 +51,21 @@ Validate separately:
 
 Do not bump the crate version merely to label the work. Publish a new version only when implementation, tests, and release notes justify it.
 
-### Gate 4: migrate bootloader and kernel integration to the maintained RedoxFS line
+### Gate 4: finish the complete ARMv7 system on the maintained RedoxFS line
 
-After the ARMv7 OS and our ARMv7-capable RedoxFS line are validated, migrate the bootloader to RedoxFS 0.9+ across every maintained backend: BIOS, x86_64 UEFI, AArch64 UEFI, RISC-V UEFI, and ARMv7.
+After the ARMv7-capable RedoxFS core/userspace and bootloader 0.9+ integration pass their target tests, finish the persistent ARMv7 system:
 
-The bootloader migration must adapt each disk backend to the asynchronous API and preserve its own address units, byte-count semantics, alignment, buffering, error handling, and lifetime rules.
+1. Adapt the ARMv7 bootloader disk backend to the async RedoxFS API and validate the no_std executor, byte-count contract, MMIO ownership, and DMA lifetimes.
+2. Validate kernel block-device and scheme interfaces against the actual RedoxFS userspace API and dependency graph. The kernel does not need to link the RedoxFS filesystem library directly.
+3. Build the RedoxFS mount process and required tools for ARMv7 Redox userspace.
+4. Create, mount, read, write, unmount, remount, reboot, and boot from a persistent ARMv7 RedoxFS root filesystem.
+5. Preserve complete CI, QEMU, and physical-board evidence where available.
 
-The kernel does not need to link the RedoxFS filesystem library directly. Its part of the integration is to provide stable architecture-specific storage drivers, block-device and scheme/ring interfaces, and syscall behavior that the RedoxFS userspace build expects. Verify the kernel syscall ABI and crate API compatibility instead of blindly copying the filesystem crate's dependency version into the kernel.
+Only when this gate passes should ARMv7 be called a complete, persistent Redox system for the declared target profile.
 
 ### Gate 5: complete RISC-V and AArch64 against the updated stack
 
-Only after ARMv7 is complete and our maintained RedoxFS line supports ARMv7, bring RISC-V and AArch64 to the same full-system standard.
+Only after the complete ARMv7 system is validated and our maintained RedoxFS line supports ARMv7, bring RISC-V and AArch64 to the same full-system standard.
 
 For each architecture:
 
