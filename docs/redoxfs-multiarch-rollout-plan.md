@@ -48,7 +48,7 @@ Validate separately:
 
 - the exact 0.9.1 `no_std` ARMv7 build as a regression check;
 - the Redox ARMv7 userspace build of filesystem tools and their `std`, syscall, scheme and storage dependencies;
-- the async disk contract, including generated `Send) futures and safe ownership/lifetimes for MMIO-backed state;
+- the async disk contract, including generated `Send` futures and safe ownership/lifetimes for MMIO-backed state;
 - create/open/read/write/unmount behavior on ARMv7;
 - compatibility with existing filesystem images and the on-disk format.
 
