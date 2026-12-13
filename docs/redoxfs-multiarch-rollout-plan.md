@@ -25,6 +25,8 @@ Reach the real ARMv7 kernel entry (`startup::kmain`) through the production boot
 - Require the canonical kernel-entry serial marker and all required bootloader CI jobs.
 - Preserve the QEMU configuration, logs, and artifacts that prove the marker was reached.
 
+**Gate 1 validation (2026-12-13):** the production ARMv7 bootloader reached the real kernel entry on QEMU virt with RedoxFS 0.8. Bootloader CI run [49061162966, attempt 6](https://github.com/danimesq/bootloader/actions/runs/49061162966) completed with all seven jobs successful. The serial evidence includes PAGE TABLE LIVE MAPS VERIFIED, the complete TTBR0/TLBIALL barrier sequence, PAGE TABLE ACTIVE, PERCPU READY, DEVICES READY, KMAIN ENTERED, and entry into the scheduler. This closes the QEMU kernel-handoff gate only. The test's initfs is intentionally an 8-byte magic-only fixture, so a later bootstrap-entry assertion fails after kmain; userspace execution is not part of this acceptance test. Gate 2 (a Redox system booting and operating on the physical Orange Pi One) remains open.
+
 This is a kernel-entry milestone, not a claim that the ARMv7 operating system is complete.
 
 ### Gate 2: make Redox run on the physical Orange Pi
