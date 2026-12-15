@@ -7,6 +7,8 @@ These instructions apply to work in this repository and define the baseline poli
 - Preserve Rdux's intentional terminology choices when editing, refactoring, importing, or synchronizing code.
 - Do not reintroduce terminology that Rdux has deliberately replaced, including `master`/`slave` in applicable project vocabulary and `blacklist`/`whitelist` where `denylist`/`allowlist` or a more precise description is appropriate.
 - Prefer names that describe actual technical behavior and protocol roles. Do not perform blind global replacements: inspect context, preserve wire-level, hardware, ABI, on-disk, and interoperability semantics, and document compatibility handling where needed.
+- Avoid adversarial or personifying labels such as `killer`/`victim` for processes, threads, tasks, or execution contexts. Prefer role- and operation-based names such as `requesting_context` and `target_context`, or `termination_requester` and `termination_target`, when those names accurately describe the relationship. For state, describe the actual condition (for example, `termination_requested`, `being_terminated`, or `terminated`) rather than implying intent or agency.
+- Choose terminology according to the specific operation. A process that requests termination is not necessarily the process that performs final cleanup; a target may cooperate with deferred termination, and a scheduler may independently confirm that it is no longer runnable. Names must not collapse these distinct roles or stages.
 - Treat terminology policy as an intentional Rdux divergence from upstream, not as accidental drift to be overwritten.
 
 ## Upstream synchronization and conflict resolution
