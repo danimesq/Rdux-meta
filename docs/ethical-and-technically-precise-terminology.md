@@ -120,3 +120,32 @@ Compatibility aliases may be retained temporarily when needed for old configurat
 **Change the terminology, not the hardware semantics.**
 
 Rdux should use language that is respectful, descriptive, and technically exact. The goal is not cosmetic word substitution. It is a maintainable vocabulary across the kernel, bootloader, drivers, documentation, tooling, and the wider Redox-derived ecosystem.
+
+
+## Process termination terminology
+
+The same contextual approach applies to process, thread, task, and execution-context lifecycle code. Avoid personifying or adversarial labels such as `killer` and `victim` in identifiers, comments, logs, test names, fixtures, and documentation.
+
+Prefer names that identify the actual roles and operations:
+
+| Avoid | Prefer when accurate | Meaning |
+| --- | --- | --- |
+| `killer` | `requesting_context` or `termination_requester` | Context that requests another context's termination |
+| `victim` | `target_context` or `termination_target` | Context whose termination is requested |
+| `kill` / `killed` | `terminate` / `terminated` | Lifecycle operation or resulting state |
+| `being_sigkilled` | `termination_requested` or a more precise signal-state name | A pending termination request, if that is what the flag actually represents |
+
+These are guidance, not mandatory blind substitutions. Preserve established syscall names, signal numbers, ABI fields, external interfaces, and compatibility surfaces until a separately reviewed migration can safely change them. In particular, distinguish:
+
+- the context requesting termination;
+- the context targeted by the request;
+- the mechanism that records or delivers the request;
+- the target's cooperative or deferred transition into termination;
+- the scheduler's confirmation that the target is no longer eligible to run;
+- final resource cleanup and reclamation.
+
+A request being recorded is not proof that termination completed. A context may be marked for termination before it reaches a terminal state, and scheduler removal is a separate observable property. Names and tests should preserve these distinctions rather than implying that the requester directly performs every stage.
+
+For the current non-self `ForceKill` path, a future migration should therefore inspect the meaning and lifetime of `being_sigkilled` before renaming it. A candidate such as `termination_requested` is appropriate only if it accurately describes the flag across all writers, readers, signal handling, and scheduler interactions.
+
+The goal is a consistent, technically precise lifecycle vocabulary across kernel implementation, tests, logs, documentation, and tooling, without changing behavior as a side effect of a terminology cleanup.
